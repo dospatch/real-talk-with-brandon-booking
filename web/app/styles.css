@@ -8,9 +8,9 @@ body{margin:0;background:#090a0c!important;color:#f5f1e9!important;font-family:'
 .shell{width:100%;max-width:1120px;margin-inline:auto;padding-inline:clamp(16px,4vw,28px)}
 .top{gap:12px;min-width:0}.brand{display:inline-flex;align-items:center;gap:10px;letter-spacing:.08em}.brand-discord-mark{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#5865f2;color:#fff}
 .form{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:20px!important;width:100%;min-width:0}
-.form label{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;width:100%;min-width:0;font-size:13px!important;line-height:1.5;font-weight:600!important;color:#f5f1e9!important}
+.form label{display:block!important;width:100%;min-width:0;font-size:13px!important;line-height:1.5;font-weight:600!important;color:#f5f1e9!important}
 .form label .optional{display:inline;color:#aaa9a5;font-weight:400}
-.form input,.form textarea,.form select{display:block!important;float:none!important;position:static!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;background:#0c0d0f!important;color:#f5f1e9!important;border:1px solid #35373d!important;border-radius:6px!important;padding:14px!important;font:15px/1.5 'DM Sans',sans-serif!important;box-shadow:none!important}
+.form input,.form textarea,.form select{display:block!important;float:none!important;position:static!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:9px 0 0!important;background:#0c0d0f!important;color:#f5f1e9!important;border:1px solid #35373d!important;border-radius:6px!important;padding:14px!important;font:15px/1.5 'DM Sans',sans-serif!important;box-shadow:none!important}
 .form input::placeholder,.form textarea::placeholder{color:#8e8e8b!important;opacity:1}
 .form textarea{resize:vertical;min-height:96px}
 .form input:focus,.form textarea:focus,.form select:focus{outline:2px solid #e6c27a!important;outline-offset:1px;border-color:#e6c27a!important}
