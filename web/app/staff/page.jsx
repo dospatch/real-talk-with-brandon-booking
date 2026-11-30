@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 
 const statuses = ['submitted', 'under_review', 'accepted', 'denied', 'more_information', 'on_hold'];
-const labels = { submitted: 'Submitted', under_review: 'Under review', accepted: 'Accepted', denied: 'Denied', more_information: 'More information requested', on_hold: 'On hold' };
+const labels = { submitted: 'Submitted', under_review: 'Under review', accepted: 'Approved', denied: 'Declined', more_information: 'More information requested', on_hold: 'On hold' };
 export default function Staff() {
  const [authed,setAuthed]=useState(false), [password,setPassword]=useState(''), [apps,setApps]=useState([]), [loading,setLoading]=useState(false), [error,setError]=useState(''), [filter,setFilter]=useState('all'), [notes,setNotes]=useState({});
  async function load() { setLoading(true); const r=await fetch('/api/applications'); const d=await r.json(); setLoading(false); if(r.status===401){setAuthed(false);return;} if(!r.ok){setError(d.error||'Could not load applications.');return;} setAuthed(true);setApps(d.applications||[]); }
