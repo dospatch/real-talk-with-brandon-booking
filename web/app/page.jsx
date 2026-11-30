@@ -2,6 +2,8 @@
 import { useState } from 'react';
 
 const initialForm = { name: '', introName: '', email: '', about: '', background: '', topic: '', avoidTopics: '', availability: '', links: '', details: '' };
+const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || 'https://discord.gg/BaktNA8mwv';
+function DiscordMark({ size = 22 }) { return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 5.2a16.9 16.9 0 0 0-4.1-1.3l-.5 1a15.4 15.4 0 0 0-5.6 0l-.5-1a16.9 16.9 0 0 0-4.1 1.3C2 9 1.3 12.7 1.7 16.3a16.8 16.8 0 0 0 5 2.5l1.1-1.8-1.7-.8.4-.3a11.7 11.7 0 0 0 11 0l.4.3-1.7.8 1.1 1.8a16.8 16.8 0 0 0 5-2.5c.5-4.2-.8-7.8-2.9-11.1ZM8.7 14.2c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>; }
 
 export default function Home() {
   const [form, setForm] = useState(initialForm);
@@ -18,7 +20,7 @@ export default function Home() {
     } catch (err) { setState({ busy: false, message: err.message || 'Something went wrong.', error: true }); }
   }
   return <main className="shell">
-    <nav className="top"><span className="brand">RTB<span>•</span></span><a href="https://real-talk-with-brandon-booking.vercel.app/">About the show ↗</a></nav>
+    <nav className="top"><a className="brand" href="https://real-talk-with-brandon-booking.vercel.app/"><span className="brand-discord-mark"><DiscordMark size={20}/></span><span>REAL TALK <span>•</span> BRANDON</span></a><div className="nav-actions"><a href="https://real-talk-with-brandon-booking.vercel.app/updates">Updates & changelog ↗</a><a className="discord-join" href={DISCORD_INVITE_URL} target="_blank" rel="noreferrer"><DiscordMark size={18}/> Join Discord ↗</a></div></nav>
     <section className="hero">
       <p className="eyebrow">YOUR VOICE. YOUR STORY.</p>
       <h1>Welcome to<br/><em>Real Talk with Brandon.</em></h1>
