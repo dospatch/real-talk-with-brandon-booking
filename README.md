@@ -19,6 +19,7 @@ The Real Talk with Brandon Discord bot helps manage the guest experience and int
 - Interview Tracking: Allows staff to mark interviews as completed.
 - Bot Status: Provides commands to check whether the bot is online.
 - Update Monitoring: Helps check the running version against the latest GitHub commit.
+- Official Updates: Staff can publish website updates, changelog/release notes, episode announcements, and community news with `/post-update`.
 
 The goal is to make guest coordination easier, improve organization, and provide a smoother experience for both guests and the team.
 
@@ -43,6 +44,10 @@ The bot supports a straightforward guest workflow:
 7. Staff mark the interview as completed.
 
 The level of automation depends on the bot's implementation and configuration.
+
+### Official Discord updates
+
+Run `/setup-server` after restarting the bot to create the `OFFICIAL UPDATES` category with `#website-updates`, `#changelog`, and `#community-news`. The bot also uses the existing `#announcements` and `#podcast-episodes` channels. Authorized staff can use `/post-update` and choose Website update, Changelog / release notes, Episode announcement, or Community news, then provide a title, details, and an optional HTTPS link. The command publishes a branded embed to the matching channel.
 
 🛠️ Technology
 
