@@ -147,6 +147,11 @@ const CATEGORY_DEFS = [
     { name: 'announcements', type: 'text', topic: 'Official podcast and community announcements.' },
     { name: 'introductions', type: 'text', topic: 'Introduce yourself to the community.' }
   ]},
+  { name: '📢 OFFICIAL UPDATES', channels: [
+    { name: 'website-updates', type: 'text', topic: 'Official updates about the Real Talk with Brandon website and guest portal.' },
+    { name: 'changelog', type: 'text', topic: 'Release notes and changelogs for the website, bot, and community tools.' },
+    { name: 'community-news', type: 'text', topic: 'Community news, new features, and important server information.' }
+  ]},
   { name: '🎙️ GUEST APPLICATIONS', channels: [
     { name: 'guest-information', type: 'text', topic: 'Learn how to apply to be a guest on Real Talk with Brandon.' },
     { name: 'guest-application', type: 'text', topic: 'Use the application link below. Do not post private application details here.' },
@@ -408,8 +413,29 @@ client.on(Events.InteractionCreate, async interaction => {
       });
     }
 
-    if (['setup-server', 'approve-guest', 'decline-guest', 'send-booking', 'guest-complete', 'schedule-guest', 'track-application', 'application-status', 'list-applications', 'deployment-status', 'update-check'].includes(commandName) && !isOwnerOrAdmin(interaction)) {
+    if (['setup-server', 'approve-guest', 'decline-guest', 'send-booking', 'guest-complete', 'schedule-guest', 'track-application', 'application-status', 'list-applications', 'deployment-status', 'update-check', 'post-update'].includes(commandName) && !isOwnerOrAdmin(interaction)) {
       return interaction.reply({ content: 'Only the podcast owner or authorized server administrators can use this command.', ephemeral: true });
+    }
+
+    if (commandName === 'post-update') {
+      const type = interaction.options.getString('type', true);
+      const title = interaction.options.getString('title', true).trim();
+      const details = interaction.options.getString('details', true).trim();
+      const link = interaction.options.getString('link') || '';
+      if (link && !/^https:\\/\\/\\/[^\\s]+$/i.test(link)) {
+        return interaction.reply({ content: 'The optional link must begin with https://.', ephemeral: true });
+      }
+      const destinations = { website: 'website-updates', changelog: 'changelog', episode: 'podcast-episodes', community: 'community-news' };
+      const destination = destinations[type];
+      const channel = interaction.guild.channels.cache.find(c => c.name === destination && c.type === ChannelType.GuildText);
+      if (!channel) return interaction.reply({ content: 'I could not find the updates channel. Run /setup-server first, then try again.', ephemeral: true });
+      const labels = { website: 'Website Update', changelog: 'Changelog / Release Notes', episode: 'Episode Announcement', community: 'Community News' };
+      const embed = new EmbedBuilder().setColor(0x5865F2).setTitle(title.slice(0, 256)).setDescription(details.slice(0, 4000))
+        .setFooter({ text: 'Real Talk with Brandon • ' + labels[type] }).setTimestamp();
+      if (link) embed.addFields({ name: 'More information', value: link.slice(0, 1024) });
+      await channel.send({ embeds: [embed] });
+      await logToStaff(interaction.guild, 'Published ' + labels[type] + ' in #' + destination + ' by ' + interaction.user.tag + '.');
+      return interaction.reply({ content: 'Posted your update in ' + channel + '.', ephemeral: true });
     }
 
     if (commandName === 'setup-server') {
