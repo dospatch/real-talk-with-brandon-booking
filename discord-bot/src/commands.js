@@ -70,7 +70,8 @@ const commands = [
 
   new SlashCommandBuilder()
     .setName('guest-help')
-    .setDescription('Show the guest application and approval process.')
+    .setDescription('Show the guest application and approval process.'),
+
   new SlashCommandBuilder()
     .setName('post-update')
     .setDescription('Publish an official website update, changelog, episode announcement, or community news post.')
