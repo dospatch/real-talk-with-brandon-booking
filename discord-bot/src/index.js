@@ -422,7 +422,7 @@ client.on(Events.InteractionCreate, async interaction => {
       const title = interaction.options.getString('title', true).trim();
       const details = interaction.options.getString('details', true).trim();
       const link = interaction.options.getString('link') || '';
-      if (link && !/^https:\\/\\/\\/[^\\s]+$/i.test(link)) {
+      if (link && (!link.startsWith('https://') || link.includes(' '))) {
         return interaction.reply({ content: 'The optional link must begin with https://.', ephemeral: true });
       }
       const destinations = { website: 'website-updates', changelog: 'changelog', episode: 'podcast-episodes', community: 'community-news' };
