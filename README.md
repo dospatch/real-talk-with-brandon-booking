@@ -56,7 +56,7 @@ The project uses:
 - JavaScript and Node.js to run the bot.
 - Discord API to interact with the Discord community.
 - GitHub to maintain the source code and track updates.
-- ACLClouds / Pterodactyl for hosting when configured.
+- A compatible Node.js host for the Discord bot.
 
 🚀 Project Goals
 
