@@ -71,6 +71,17 @@ const commands = [
   new SlashCommandBuilder()
     .setName('guest-help')
     .setDescription('Show the guest application and approval process.')
+  new SlashCommandBuilder()
+    .setName('post-update')
+    .setDescription('Publish an official website update, changelog, episode announcement, or community news post.')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addStringOption(o => o.setName('type').setDescription('Where this update belongs').setRequired(true).addChoices(
+      { name: 'Website update', value: 'website' }, { name: 'Changelog / release notes', value: 'changelog' },
+      { name: 'Episode announcement', value: 'episode' }, { name: 'Community news', value: 'community' }))
+    .addStringOption(o => o.setName('title').setDescription('Short update title').setRequired(true).setMaxLength(256))
+    .addStringOption(o => o.setName('details').setDescription('What is new?').setRequired(true).setMaxLength(3500))
+    .addStringOption(o => o.setName('link').setDescription('Optional HTTPS link for more information').setRequired(false).setMaxLength(1000)),
+
 ].map(c => c.toJSON());
 
 module.exports = { commands };
