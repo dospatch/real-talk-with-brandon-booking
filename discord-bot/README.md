@@ -14,16 +14,16 @@ Discord.js v14 bot for the podcast community and an approval-first guest process
 - Basic filter for likely exposed credentials.
 
 ## Guest links
-- Application: https://docs.google.com/forms/d/e/1FAIpQLSeuyZC7ZravDoa4rPmYeFfqFOcCe_L0mT4tODZzrwGmmpoNww/viewform
+- Application: https://real-talk-with-brandon-guest-portal.vercel.app/
 - Booking: https://calendar.app.google/TbraiQqQtypEeQfx7
 
 **Approval-first:** review form submissions first. Only approved guests should receive the booking link.
 
-**Google Forms/Sheets limitation:** this bot does not automatically read or sync form responses. Review the response spreadsheet privately, identify/invite the applicant in Discord, and use the commands manually. Do not post the response spreadsheet publicly.
+**Website application workflow:** applications are submitted through the guest portal and stored in the website database. The portal can send Discord notifications through its configured `DISCORD_WEBHOOK_URL`; the bot's local JSON application commands do not automatically sync with the website database yet. Review applications in the private staff dashboard: https://real-talk-with-brandon-guest-portal.vercel.app/staff
 
 ## Setup
 1. Create a bot application at https://discord.com/developers/applications and add a bot user.
-2. Invite it with scopes `bot` and `applications.commands`. It needs Manage Roles, Manage Channels, View Channels, Send Messages, Embed Links, Read Message History, and Manage Messages.
+2. Invite it with scopes `bot` and `applications.commands`. If it is already in the server but slash commands do not appear, reinvite it using both scopes. It needs Manage Roles, Manage Channels, View Channels, Send Messages, Embed Links, Read Message History, and Manage Messages.
 3. Install Node.js 20+: https://nodejs.org/
 4. In this `discord-bot` folder, copy `.env.example` to `.env` and fill in the required IDs/token.
 5. Run:
@@ -37,7 +37,7 @@ Discord.js v14 bot for the podcast community and an approval-first guest process
 ## Environment variables
 - `DISCORD_TOKEN`: bot token
 - `CLIENT_ID`: Discord application ID
-- `GUILD_ID`: Discord server ID
+- `GUILD_ID`: Discord server ID (optional in the bot process: if omitted, the bot registers commands in every server it has joined; setting it limits registration to that server)
 - `GUEST_APPLICATION_URL`: public guest form URL
 - `BOOKING_URL`: booking link
 - `OWNER_USER_ID`: optional Discord user ID allowed to use owner commands
