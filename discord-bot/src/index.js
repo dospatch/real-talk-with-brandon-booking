@@ -307,23 +307,39 @@ client.once(Events.ClientReady, async c => {
   setInterval(() => runReminderSweep().catch(error => console.error('Reminder sweep failed:', error)), 60_000);
   runReminderSweep().catch(error => console.error('Initial reminder sweep failed:', error));
 
-  const clientId = process.env.CLIENT_ID;
-  const guildId = process.env.GUILD_ID;
-  const token = process.env.DISCORD_TOKEN || process.env.DISCORD_BOT_TOKEN;
+  // Use the authenticated bot application's ID rather than relying on a manually
+  // copied CLIENT_ID. Register to the configured server when supplied; otherwise
+  // register immediately in every server this bot is currently a member of.
+  const configuredClientId = process.env.CLIENT_ID || '';
+  const clientId = c.application?.id || c.user.id;
+  if (configuredClientId && configuredClientId !== clientId) {
+    console.warn(`CLIENT_ID does not match the logged-in application; using ${clientId} from Discord.`);
+  }
+  const configuredGuildId = (process.env.GUILD_ID || '').trim();
+  const guildIds = configuredGuildId
+    ? [configuredGuildId]
+    : [...c.guilds.cache.keys()];
 
-  if (!clientId || !guildId) {
-    console.error('Missing CLIENT_ID or GUILD_ID. Slash commands were not registered.');
+  if (!guildIds.length) {
+    console.error('Slash commands not registered: bot is not in any server. Invite it with both bot and applications.commands scopes.');
     return;
   }
 
   try {
-    const rest = new REST({ version: '10' }).setToken(token);
-    console.log('Registering Real Talk with Brandon slash commands...');
-    await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: commands });
-    console.log(`Successfully registered ${commands.length} slash commands.`);
-    console.log('Real Talk with Brandon bot is online.');
+    const rest = new REST({ version: '10' }).setToken(BOT_TOKEN);
+    console.log(`Registering ${commands.length} Real Talk with Brandon slash commands for ${guildIds.length} server(s)...`);
+    for (const guildId of guildIds) {
+      await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: commands });
+      console.log(`Registered ${commands.length} slash commands in guild ${guildId}.`);
+    }
+    console.log('Slash-command registration completed successfully.');
   } catch (error) {
-    console.error('Slash-command registration failed:', error);
+    console.error('Slash-command registration failed:', error?.message || error);
+    if (error?.code === 50001 || error?.rawError?.code === 50001) {
+      console.error('Discord reports Missing Access. Verify GUILD_ID and reinvite the bot to that server with applications.commands scope.');
+    } else if (error?.code === 50035 || error?.rawError?.code === 50035) {
+      console.error('Discord rejected the command payload. Check command option names/descriptions and the application ID.');
+    }
   }
 });
 
