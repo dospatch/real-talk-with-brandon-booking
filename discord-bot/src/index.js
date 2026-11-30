@@ -44,6 +44,45 @@ function applicationStatusLabel(status) {
   return ({ submitted: 'Submitted', under_review: 'Under review', approved: 'Approved', declined: 'Declined', interview_scheduled: 'Interview scheduled', completed: 'Completed' })[status] || status;
 }
 
+async function publishWebsiteUpdate({ type, title, details, link, author }) {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) return { published: false, reason: 'GITHUB_TOKEN is not configured on the bot host.' };
+  const repository = process.env.GITHUB_REPOSITORY || 'dospatch/real-talk-with-brandon-booking';
+  const filePath = 'booking/content/updates.json';
+  const apiUrl = `https://api.github.com/repos/${repository}/contents/${filePath}`;
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'Content-Type': 'application/json',
+    'User-Agent': 'Real-Talk-with-Brandon-Updates-Bot'
+  };
+  const existingResponse = await fetch(apiUrl, { headers });
+  if (!existingResponse.ok) throw new Error(`GitHub read failed (${existingResponse.status}). Check the token's repository Contents permission.`);
+  const existingFile = await existingResponse.json();
+  const decoded = Buffer.from(String(existingFile.content || '').replace(/\\n/g, ''), 'base64').toString('utf8');
+  const items = JSON.parse(decoded);
+  if (!Array.isArray(items)) throw new Error('The website updates file is not a JSON array.');
+  const item = {
+    id: `discord-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    type,
+    title: title.slice(0, 256),
+    details: details.slice(0, 3500),
+    date: new Date().toISOString().slice(0, 10),
+    link: link || '',
+    author: String(author || 'Real Talk staff').slice(0, 100)
+  };
+  items.unshift(item);
+  const body = {
+    message: `Website update: ${item.title}`,
+    content: Buffer.from(JSON.stringify(items, null, 2), 'utf8').toString('base64'),
+    sha: existingFile.sha
+  };
+  const putResponse = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+  if (!putResponse.ok) throw new Error(`GitHub publish failed (${putResponse.status}). Check token access and branch protection.`);
+  return { published: true, item };
+}
+
 
 function readSchedules() {
   try {
@@ -449,9 +488,20 @@ client.on(Events.InteractionCreate, async interaction => {
       const embed = new EmbedBuilder().setColor(0x5865F2).setTitle(title.slice(0, 256)).setDescription(details.slice(0, 4000))
         .setFooter({ text: 'Real Talk with Brandon • ' + labels[type] }).setTimestamp();
       if (link) embed.addFields({ name: 'More information', value: link.slice(0, 1024) });
+      await interaction.deferReply({ ephemeral: true });
       await channel.send({ embeds: [embed] });
-      await logToStaff(interaction.guild, 'Published ' + labels[type] + ' in #' + destination + ' by ' + interaction.user.tag + '.');
-      return interaction.reply({ content: 'Posted your update in ' + channel + '.', ephemeral: true });
+      let websiteResult = null;
+      try {
+        websiteResult = await publishWebsiteUpdate({ type, title, details, link, author: interaction.user.tag });
+      } catch (error) {
+        console.error('Website update publish failed:', error);
+        websiteResult = { published: false, reason: error.message || 'Publishing failed.' };
+      }
+      await logToStaff(interaction.guild, 'Published ' + labels[type] + ' in #' + destination + ' by ' + interaction.user.tag + (websiteResult?.published ? ' and added it to the website changelog.' : '. Website feed not updated: ' + (websiteResult?.reason || 'unknown reason')));
+      const websiteNote = websiteResult?.published
+        ? '\\nAlso published to the website changelog. Vercel will rebuild from the GitHub update.'
+        : '\\nDiscord post succeeded, but the website feed was not updated: ' + (websiteResult?.reason || 'unknown reason');
+      return interaction.editReply({ content: 'Posted your update in ' + channel + '.' + websiteNote });
     }
 
     if (commandName === 'setup-server') {
