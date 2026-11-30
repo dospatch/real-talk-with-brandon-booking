@@ -10,6 +10,7 @@ Discord.js v14 bot for the podcast community and an approval-first guest process
 - `/guest-complete`: swaps Approved Guest for Past Guest and publishes a spotlight in `#past-guests`.
 - `/schedule-guest`: schedule an approved guest interview using an ISO date/time with timezone and enable automatic 24-hour, 1-hour, and 15-minute DM reminders.
 - `/guest-help`: shows the application and approval process.
+- `/post-update`: posts to the matching Discord news channel and, when GitHub publishing is configured, adds the same post to the website changelog.
 - Welcome role/message for new members.
 - Basic filter for likely exposed credentials.
 
@@ -41,6 +42,14 @@ Discord.js v14 bot for the podcast community and an approval-first guest process
 - `GUEST_APPLICATION_URL`: public guest form URL
 - `BOOKING_URL`: booking link
 - `OWNER_USER_ID`: optional Discord user ID allowed to use owner commands
+- `GITHUB_TOKEN`: optional GitHub fine-grained token with **Contents: Read and write** access to this repository; required for `/post-update` to publish to the website feed
+- `GITHUB_REPOSITORY`: optional repository override; defaults to `dospatch/real-talk-with-brandon-booking`
+
+## Publishing website updates from Discord
+- `/post-update` always sends the announcement to its Discord channel.
+- To also publish it on the website, configure `GITHUB_TOKEN` on the bot host. Create a fine-grained token restricted to this repository with Contents read/write permission. Never put the token in a public file, Discord message, or commit it to GitHub.
+- The bot appends the post to `booking/content/updates.json`. That GitHub commit triggers the website's Vercel deployment, and the Updates & Changelog page renders the shared feed.
+- If GitHub publishing is not configured or fails, the Discord announcement still posts and the command reports that the website feed was not updated.
 
 ## Scheduling and reminders
 - Approve the guest first, then run `/schedule-guest` with the guest, a future ISO date/time **including timezone**, and an optional topic. Example: `2026-10-20T18:00:00-05:00`.
