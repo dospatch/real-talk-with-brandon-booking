@@ -489,26 +489,28 @@ client.on(Events.InteractionCreate, async interaction => {
     }
 
     if (commandName === 'approve-guest') {
+      await interaction.deferReply({ ephemeral: true });
       upsertApplication(interaction.guildId, interaction.options.getUser('guest', true), 'approved', interaction.options.getString('notes') || '', interaction.user.id);
       const guest = interaction.options.getUser('guest', true);
       const notes = interaction.options.getString('notes') || 'No notes added.';
       const member = await interaction.guild.members.fetch(guest.id).catch(() => null);
-      if (!member) return interaction.reply({ content: 'That user is not a member of this server. Invite them first, then approve them.', ephemeral: true });
+      if (!member) return interaction.editReply({ content: 'That user is not a member of this server. Invite them first, then approve them.' });
       const approvedRole = await findRole(interaction.guild, 'Approved Guest');
       const applicantRole = await findRole(interaction.guild, 'Guest Applicant');
       if (approvedRole) await member.roles.add(approvedRole);
       if (applicantRole) await member.roles.remove(applicantRole).catch(() => {});
       try {
         await sendBooking(guest);
-        await interaction.reply({ content: `Approved ${guest} and sent the booking link privately.`, ephemeral: true });
+        await interaction.editReply({ content: `Approved ${guest} and sent the booking link privately.` });
       } catch {
-        await interaction.reply({ content: `Approved ${guest}, but I could not DM them. They may have DMs disabled. Use /send-booking after they enable DMs.`, ephemeral: true });
+        await interaction.editReply({ content: `Approved ${guest}, but I could not DM them. They may have DMs disabled. Use /send-booking after they enable DMs.` });
       }
       await logToStaff(interaction.guild, `Application approved for ${guest.tag} by ${interaction.user.tag}. Private review notes: ${notes}`);
       return;
     }
 
     if (commandName === 'decline-guest') {
+      await interaction.deferReply({ ephemeral: true });
       upsertApplication(interaction.guildId, interaction.options.getUser('guest', true), 'declined', interaction.options.getString('reason') || '', interaction.user.id);
       const guest = interaction.options.getUser('guest', true);
       const reason = interaction.options.getString('reason') || 'Thank you for applying to Real Talk with Brandon. We are unable to move forward with your application at this time. We appreciate your interest and wish you the best.';
@@ -516,19 +518,20 @@ client.on(Events.InteractionCreate, async interaction => {
         await guest.send(`Thank you for applying to **Real Talk with Brandon**. After review, we are unable to move forward with your application at this time.\n\n${reason}`);
       } catch {}
       await logToStaff(interaction.guild, `Application declined for ${guest.tag} by ${interaction.user.tag}.`);
-      return interaction.reply({ content: `Recorded the decline for ${guest}. I attempted to send them a private message.`, ephemeral: true });
+      return interaction.editReply({ content: `Recorded the decline for ${guest}. I attempted to send them a private message.` });
     }
 
     if (commandName === 'send-booking') {
+      await interaction.deferReply({ ephemeral: true });
       const guest = interaction.options.getUser('guest', true);
       const member = await interaction.guild.members.fetch(guest.id).catch(() => null);
       const approvedRole = await findRole(interaction.guild, 'Approved Guest');
       if (!member || !approvedRole || !member.roles.cache.has(approvedRole.id)) {
-        return interaction.reply({ content: 'This member does not have the Approved Guest role. Approve them first.', ephemeral: true });
+        return interaction.editReply({ content: 'This member does not have the Approved Guest role. Approve them first.' });
       }
       await sendBooking(guest);
       await logToStaff(interaction.guild, `Booking link resent privately to ${guest.tag} by ${interaction.user.tag}.`);
-      return interaction.reply({ content: `Sent the booking link privately to ${guest}.`, ephemeral: true });
+      return interaction.editReply({ content: `Sent the booking link privately to ${guest}.` });
     }
 
     if (commandName === 'schedule-guest') {
@@ -545,7 +548,7 @@ client.on(Events.InteractionCreate, async interaction => {
       const member = await interaction.guild.members.fetch(guest.id).catch(() => null);
       const approvedRole = await findRole(interaction.guild, 'Approved Guest');
       if (!member || !approvedRole || !member.roles.cache.has(approvedRole.id)) {
-        return interaction.reply({ content: 'Approve this guest first, and make sure they have the Approved Guest role.', ephemeral: true });
+        return interaction.editReply({ content: 'Approve this guest first, and make sure they have the Approved Guest role.' });
       }
 
       const schedules = readSchedules();
@@ -578,10 +581,11 @@ client.on(Events.InteractionCreate, async interaction => {
     }
 
     if (commandName === 'guest-complete') {
+      await interaction.deferReply({ ephemeral: true });
       upsertApplication(interaction.guildId, interaction.options.getUser('guest', true), 'completed', 'Interview marked complete.', interaction.user.id);
       const guest = interaction.options.getUser('guest', true);
       const member = await interaction.guild.members.fetch(guest.id).catch(() => null);
-      if (!member) return interaction.reply({ content: 'That user is not a member of this server.', ephemeral: true });
+      if (!member) return interaction.editReply({ content: 'That user is not a member of this server.' });
       const pastRole = await findRole(interaction.guild, 'Past Guest');
       const approvedRole = await findRole(interaction.guild, 'Approved Guest');
       const alreadyPastGuest = Boolean(pastRole && member.roles.cache.has(pastRole.id));
@@ -604,7 +608,7 @@ client.on(Events.InteractionCreate, async interaction => {
         }
       }
       await logToStaff(interaction.guild, `${guest.tag} marked as a Past Guest by ${interaction.user.tag}.`);
-      return interaction.reply({ content: alreadyPastGuest ? `${guest} already has the Past Guest role; no duplicate directory post was created.` : `Marked ${guest} as a Past Guest and published them to #past-guests.`, ephemeral: true });
+      return interaction.editReply({ content: alreadyPastGuest ? `${guest} already has the Past Guest role; no duplicate directory post was created.` : `Marked ${guest} as a Past Guest and published them to #past-guests.` });
     }
   } catch (error) {
     const discordCode = error?.code ?? error?.rawError?.code ?? 'unknown';
