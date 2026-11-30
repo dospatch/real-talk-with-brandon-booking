@@ -1,15 +1,17 @@
 const GUEST_PORTAL = '/apply';
 const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'Therealpodcastnetwork@gmail.com';
 const DISCORD_INVITE = 'https://discord.gg/BaktNA8mwv';
+function DiscordMark({ size = 18 }) { return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 5.2a16.9 16.9 0 0 0-4.1-1.3l-.5 1a15.4 15.4 0 0 0-5.6 0l-.5-1a16.9 16.9 0 0 0-4.1 1.3C2 9 1.3 12.7 1.7 16.3a16.8 16.8 0 0 0 5 2.5l1.1-1.8-1.7-.8.4-.3a11.7 11.7 0 0 0 11 0l.4.3-1.7.8 1.1 1.8a16.8 16.8 0 0 0 5-2.5c.5-4.2-.8-7.8-2.9-11.1ZM8.7 14.2c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>; }
 
 export default function Home() {
   return (
     <main className="site-shell">
       <nav className="nav">
-        <a className="wordmark" href="/">REAL TALK <span>•</span> BRANDON</a>
+        <a className="wordmark" href="/"><span className="brand-discord-mark"><DiscordMark size={18}/></span> REAL TALK <span>•</span> BRANDON</a>
         <div className="nav-actions">
           <a className="nav-link" href="/apply">Guest application ↗</a>
-          <a className="nav-link" href={DISCORD_INVITE} target="_blank" rel="noreferrer">Discord ↗</a>
+          <a className="nav-link" href="/updates">Updates & changelog</a>
+          <a className="nav-link discord-nav" href={DISCORD_INVITE} target="_blank" rel="noreferrer"><DiscordMark size={18}/> Discord ↗</a>
         </div>
       </nav>
       <section className="hero">
