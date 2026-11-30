@@ -545,6 +545,7 @@ client.on(Events.InteractionCreate, async interaction => {
       if (!Number.isFinite(startsAt) || startsAt <= Date.now()) {
         return interaction.reply({ content: 'Enter a valid interview date and time in the future.', ephemeral: true });
       }
+      await interaction.deferReply({ ephemeral: true });
       const member = await interaction.guild.members.fetch(guest.id).catch(() => null);
       const approvedRole = await findRole(interaction.guild, 'Approved Guest');
       if (!member || !approvedRole || !member.roles.cache.has(approvedRole.id)) {
@@ -558,7 +559,7 @@ client.on(Events.InteractionCreate, async interaction => {
         existing.status === 'scheduled'
       );
       if (duplicate) {
-        return interaction.reply({ content: `This guest already has a scheduled interview (${duplicate.displayDateTime}). Mark that interview complete or past due before creating another schedule.`, ephemeral: true });
+        return interaction.editReply({ content: `This guest already has a scheduled interview (${duplicate.displayDateTime}). Mark that interview complete or past due before creating another schedule.` });
       }
 
       const item = {
@@ -577,7 +578,7 @@ client.on(Events.InteractionCreate, async interaction => {
 
       await guest.send(`Your Real Talk with Brandon interview has been scheduled.\n\n**Time as entered:** ${rawDateTime}\n**Topic:** ${topic}\n\nBooking details: ${BOOKING_URL}\nYou will receive automatic reminders before the interview.`).catch(() => {});
       await logToStaff(interaction.guild, `Interview scheduled for ${guest.tag} by ${interaction.user.tag}. Time: ${rawDateTime}. Topic: ${topic}.`);
-      return interaction.reply({ content: `Scheduled ${guest} for ${rawDateTime}. Automatic reminders are enabled while the bot is running and its schedule file is preserved.`, ephemeral: true });
+      return interaction.editReply({ content: `Scheduled ${guest} for ${rawDateTime}. Automatic reminders are enabled while the bot is running and its schedule file is preserved.` });
     }
 
     if (commandName === 'guest-complete') {
