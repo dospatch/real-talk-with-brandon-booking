@@ -4,7 +4,7 @@ This is a separate Next.js app inside `web/`. It provides a public guest applica
 
 ## Deploy without interrupting the Discord bot
 
-Keep the repository root configured for the existing ACLClouds/Pterodactyl bot. Create a **separate Vercel project** connected to this same GitHub repository and set its **Root Directory** to `web`. This keeps the website deployment independent from the bot's root `index.js`.
+Deploy the guest portal as a separate web application using its own deployment settings and set its **Root Directory** to `web`. Keep the Discord bot deployment separate from the website so deploying the portal does not interrupt the bot.
 
 ## Environment variables
 
