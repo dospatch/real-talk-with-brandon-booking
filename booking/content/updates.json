@@ -1,26 +1,4 @@
 [
-  {
-    "id": "guest-portal-mobile-readability",
-    "type": "website",
-    "title": "Guest portal readability and mobile layout",
-    "details": "Restored the dark-and-gold site theme, improved label and input spacing, and made application fields fit phone screens.",
-    "date": "2026-11-30",
-    "link": ""
-  },
-  {
-    "id": "discord-community-branding",
-    "type": "website",
-    "title": "Discord community branding",
-    "details": "Added clear Discord community links while keeping the podcast microphone mark as the primary Real Talk with Brandon brand.",
-    "date": "2026-11-30",
-    "link": ""
-  },
-  {
-    "id": "official-discord-update-tools",
-    "type": "changelog",
-    "title": "Official Discord updates and changelog tools",
-    "details": "Prepared the bot to create dedicated update channels and let authorized staff publish website updates, release notes, episode announcements, and community news with /post-update.",
-    "date": "2026-11-30",
-    "link": ""
-  }
+ {"id":"podcast-brand-refresh","type":"podcast","title":"Real Talk with Brandon — podcast focus","details":"The official website is centered on the podcast, episodes, show news, community, and independent media business.","date":"2026-11-30","link":""},
+ {"id":"podcast-announcements","type":"podcast","title":"Podcast announcements and episode updates","details":"Follow the Real Talk with Brandon community for podcast news, episode announcements, and show updates.","date":"2026-11-30","link":""}
 ]
