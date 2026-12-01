@@ -44,6 +44,22 @@ function installBookingDiscordSync() {
   console.log('Calendar: ' + calendar.getName() + ' | booking title keyword: ' + keyword);
 }
 
+function postNextUpcomingBookingOnce() {
+  // Optional one-time helper: send the next already-booked matching appointment
+  // after installation. It clears only that event's seen marker, then runs sync.
+  const calendar = getBookingCalendar_();
+  const keyword = getBookingKeyword_().toLowerCase();
+  const now = new Date();
+  const future = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+  const event = calendar.getEvents(now, future)
+    .filter(e => String(e.getTitle() || '').toLowerCase().includes(keyword))
+    .sort((a, b) => a.getStartTime().getTime() - b.getStartTime().getTime())[0];
+  if (!event) throw new Error('No upcoming event matched BOOKING_KEYWORD. Check the calendar and keyword.');
+  PropertiesService.getScriptProperties().deleteProperty(seenKey_(event.getId()));
+  syncNewBookings();
+  console.log('Requested one-time post for the next matching booking: ' + event.getTitle());
+}
+
 function syncNewBookings() {
   const props = PropertiesService.getScriptProperties();
   const webhookUrl = props.getProperty('CALENDAR_WEBHOOK_URL');
