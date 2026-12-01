@@ -60,7 +60,7 @@ async function publishWebsiteUpdate({ type, title, details, link, author }) {
   const existingResponse = await fetch(apiUrl, { headers });
   if (!existingResponse.ok) throw new Error(`GitHub read failed (${existingResponse.status}). Check the token's repository Contents permission.`);
   const existingFile = await existingResponse.json();
-  const decoded = Buffer.from(String(existingFile.content || '').replace(/\\n/g, ''), 'base64').toString('utf8');
+  const decoded = Buffer.from(String(existingFile.content || '').replace(/\s/g, ''), 'base64').toString('utf8');
   const items = JSON.parse(decoded);
   if (!Array.isArray(items)) throw new Error('The website updates file is not a JSON array.');
   const item = {
@@ -444,8 +444,15 @@ client.on(Events.InteractionCreate, async interaction => {
       const member = await interaction.guild.members.fetch(guest.id).catch(() => null);
       const applicantRole = await findRole(interaction.guild, 'Guest Applicant');
       const approvedRole = await findRole(interaction.guild, 'Approved Guest');
-      if (member && status === 'submitted' && applicantRole) await member.roles.add(applicantRole).catch(() => {});
-      if (member && ['approved', 'interview_scheduled'].includes(status) && approvedRole) await member.roles.add(approvedRole).catch(() => {});
+      if (member) {
+        const pastRole = await findRole(interaction.guild, 'Past Guest');
+        if (['submitted', 'under_review'].includes(status) && applicantRole) await member.roles.add(applicantRole).catch(() => {});
+        else if (applicantRole) await member.roles.remove(applicantRole).catch(() => {});
+        if (['approved', 'interview_scheduled'].includes(status) && approvedRole) await member.roles.add(approvedRole).catch(() => {});
+        else if (approvedRole) await member.roles.remove(approvedRole).catch(() => {});
+        if (status === 'completed' && pastRole) await member.roles.add(pastRole).catch(() => {});
+        else if (pastRole && status !== 'completed') await member.roles.remove(pastRole).catch(() => {});
+      }
       await logToStaff(interaction.guild, 'Application tracked: ' + guest.tag + ' → ' + applicationStatusLabel(status) + ' by ' + interaction.user.tag + '.');
       return interaction.reply({ content: 'Saved application for ' + guest + ': **' + applicationStatusLabel(item.status) + '**.', ephemeral: true });
     }
@@ -656,10 +663,10 @@ client.on(Events.InteractionCreate, async interaction => {
 
     if (commandName === 'guest-complete') {
       await interaction.deferReply({ ephemeral: true });
-      upsertApplication(interaction.guildId, interaction.options.getUser('guest', true), 'completed', 'Interview marked complete.', interaction.user.id);
       const guest = interaction.options.getUser('guest', true);
       const member = await interaction.guild.members.fetch(guest.id).catch(() => null);
       if (!member) return interaction.editReply({ content: 'That user is not a member of this server.' });
+      upsertApplication(interaction.guildId, guest, 'completed', 'Interview marked complete.', interaction.user.id);
       const pastRole = await findRole(interaction.guild, 'Past Guest');
       const approvedRole = await findRole(interaction.guild, 'Approved Guest');
       const alreadyPastGuest = Boolean(pastRole && member.roles.cache.has(pastRole.id));
