@@ -558,7 +558,7 @@ client.on(Events.InteractionCreate, async interaction => {
       if (unmanageableRoles.length) warnings.push('Move the bot role above: ' + unmanageableRoles.map(r => r.name).join(', ') + '.');
       if (!botMember.permissions.has(PermissionsBitField.Flags.ManageRoles)) warnings.push('Grant the bot Manage Roles.');
       if (!botMember.permissions.has(PermissionsBitField.Flags.ManageChannels)) warnings.push('Grant the bot Manage Channels.');
-      await interaction.editReply(`Setup complete. Created or checked ${Object.keys(roles).length} roles and ${created} channels.${warnings.length ? '\\n\\n⚠️ **Permissions to fix:**\\n• ' + warnings.join('\\n• ') : '\\n\\n✅ Bot permissions look ready.'}`);
+      await interaction.editReply(`Setup complete. Created or checked ${Object.keys(roles).length} roles and ${created} channels.${warnings.length ? '\n\n⚠️ **Permissions to fix:**\n• ' + warnings.join('\n• ') : '\n\n✅ Bot permissions look ready.'}`);
     }
 
     if (commandName === 'approve-guest') {
