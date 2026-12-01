@@ -271,8 +271,12 @@ async function ensureCategory(guild, name, privateStaff, staffRole) {
     const verified = await guild.channels.fetch(cached.id).catch(() => null);
     if (verified && verified.guildId === guild.id &&
         verified.type === ChannelType.GuildCategory) {
-      return verified;
-    }
+        if (privateStaff) await verified.permissionOverwrites.set(
+          await privateStaffOverwrites(guild),
+          'Repair private staff category permissions during setup'
+        );
+        return verified;
+      }
     console.warn(`Ignoring inaccessible/stale category "${name}" (${cached.id}); creating a replacement.`);
   }
 
@@ -298,8 +302,10 @@ async function ensureChannel(guild, category, def, privateStaff) {
   }
 
   if (!channel) channel = await guild.channels.create(options);
-  // Avoid resetting permissions on existing channels; it can break access or fail
-  // when the bot cannot currently view/manage that channel.
+  else if (privateStaff) await channel.permissionOverwrites.set(
+    await privateStaffOverwrites(guild),
+    'Repair private staff channel permissions during setup'
+  );
   return channel;
 }
 async function getLatestGithubCommit() {
@@ -522,6 +528,11 @@ client.on(Events.InteractionCreate, async interaction => {
       }
       const appChannel = interaction.guild.channels.cache.find(c => c.name === 'guest-application' && c.type === ChannelType.GuildText);
       if (appChannel) {
+        const recent = await appChannel.messages.fetch({ limit: 25 }).catch(() => new Map());
+        const alreadyPosted = [...recent.values()].some(m =>
+          m.author.id === c.user.id && m.embeds.some(e => e.title === 'Apply to Be a Guest')
+        );
+        if (!alreadyPosted) {
         const embed = new EmbedBuilder()
           .setColor(0x3498DB)
           .setTitle('Apply to Be a Guest')
@@ -529,22 +540,34 @@ client.on(Events.InteractionCreate, async interaction => {
           .addFields({ name: 'Guest application', value: APPLICATION_URL })
           .setFooter({ text: 'Real Conversations. Real Stories. Real People.' });
         await appChannel.send({ embeds: [embed] });
+        }
       }
       const welcomeChannel = interaction.guild.channels.cache.find(c => c.name === 'welcome' && c.type === ChannelType.GuildText);
       if (welcomeChannel) {
-        await welcomeChannel.send({ embeds: [new EmbedBuilder().setColor(0x3498DB).setTitle('Welcome to Real Talk with Brandon!').setDescription('Real Conversations. Real Stories. Real People.\n\nPlease read #rules, introduce yourself, and be respectful of everyone in the community.')]}).catch(() => {});
+        const recent = await welcomeChannel.messages.fetch({ limit: 25 }).catch(() => new Map());
+        const alreadyPosted = [...recent.values()].some(m =>
+          m.author.id === c.user.id && m.embeds.some(e => e.title === 'Welcome to Real Talk with Brandon!')
+        );
+        if (!alreadyPosted) await welcomeChannel.send({ embeds: [new EmbedBuilder().setColor(0x3498DB).setTitle('Welcome to Real Talk with Brandon!').setDescription('Real Conversations. Real Stories. Real People.\n\nPlease read #rules, introduce yourself, and be respectful of everyone in the community.')]}).catch(() => {});
       }
       await logToStaff(interaction.guild, `Server setup completed by ${interaction.user.tag}.`);
-      return interaction.editReply(`Setup complete. Created or checked ${Object.keys(roles).length} roles and ${created} channels. Review the private staff category permissions and make sure the bot role is high enough to manage the roles it needs.`);
+      const botMember = interaction.guild.members.me || await interaction.guild.members.fetchMe();
+      const highestBotRole = botMember.roles.highest;
+      const unmanageableRoles = Object.values(roles).filter(role => role.id !== interaction.guild.id && role.position >= highestBotRole.position);
+      const warnings = [];
+      if (unmanageableRoles.length) warnings.push('Move the bot role above: ' + unmanageableRoles.map(r => r.name).join(', ') + '.');
+      if (!botMember.permissions.has(PermissionsBitField.Flags.ManageRoles)) warnings.push('Grant the bot Manage Roles.');
+      if (!botMember.permissions.has(PermissionsBitField.Flags.ManageChannels)) warnings.push('Grant the bot Manage Channels.');
+      await interaction.editReply(`Setup complete. Created or checked ${Object.keys(roles).length} roles and ${created} channels.${warnings.length ? '\\n\\n⚠️ **Permissions to fix:**\\n• ' + warnings.join('\\n• ') : '\\n\\n✅ Bot permissions look ready.'}`);
     }
 
     if (commandName === 'approve-guest') {
       await interaction.deferReply({ ephemeral: true });
-      upsertApplication(interaction.guildId, interaction.options.getUser('guest', true), 'approved', interaction.options.getString('notes') || '', interaction.user.id);
       const guest = interaction.options.getUser('guest', true);
       const notes = interaction.options.getString('notes') || 'No notes added.';
       const member = await interaction.guild.members.fetch(guest.id).catch(() => null);
       if (!member) return interaction.editReply({ content: 'That user is not a member of this server. Invite them first, then approve them.' });
+      upsertApplication(interaction.guildId, guest, 'approved', interaction.options.getString('notes') || '', interaction.user.id);
       const approvedRole = await findRole(interaction.guild, 'Approved Guest');
       const applicantRole = await findRole(interaction.guild, 'Guest Applicant');
       if (approvedRole) await member.roles.add(approvedRole);
