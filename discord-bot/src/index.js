@@ -426,6 +426,10 @@ client.on(Events.InteractionCreate, async interaction => {
       return;
     }
 
+    if (['setup-server', 'approve-guest', 'decline-guest', 'send-booking', 'guest-complete', 'schedule-guest', 'track-application', 'application-status', 'list-applications', 'deployment-status', 'update-check', 'post-update'].includes(commandName) && !isOwnerOrAdmin(interaction)) {
+      return interaction.reply({ content: 'Only the podcast owner or authorized server administrators can use this command.', ephemeral: true });
+    }
+
     if (commandName === 'track-application') {
       const guest = interaction.options.getUser('guest', true);
       const status = interaction.options.getString('status', true);
@@ -466,10 +470,6 @@ client.on(Events.InteractionCreate, async interaction => {
         ephemeral: true,
         content: `**Real Talk with Brandon — Guest Process**\n1. Submit the application: ${APPLICATION_URL}\n2. Wait for a private review decision.\n3. Only approved guests receive the booking link.\n\nPlease do not post personal application information in public channels.`
       });
-    }
-
-    if (['setup-server', 'approve-guest', 'decline-guest', 'send-booking', 'guest-complete', 'schedule-guest', 'track-application', 'application-status', 'list-applications', 'deployment-status', 'update-check', 'post-update'].includes(commandName) && !isOwnerOrAdmin(interaction)) {
-      return interaction.reply({ content: 'Only the podcast owner or authorized server administrators can use this command.', ephemeral: true });
     }
 
     if (commandName === 'post-update') {
