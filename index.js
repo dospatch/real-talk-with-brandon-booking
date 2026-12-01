@@ -7,7 +7,14 @@ const http = require('node:http');
 const PORT = Number(process.env.PORT) || 10000;
 
 const server = http.createServer((req, res) => {
-  if (req.url === '/health' || req.url === '/') {
+  let pathname = '/';
+  try {
+    pathname = new URL(req.url || '/', 'http://localhost').pathname.replace(/\/+$/, '') || '/';
+  } catch {
+    pathname = '/';
+  }
+
+  if (pathname === '/health' || pathname === '/') {
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({
       service: 'Real Talk with Brandon Discord Bot',
@@ -18,7 +25,7 @@ const server = http.createServer((req, res) => {
   }
 
   res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });
-  res.end(JSON.stringify({ error: 'Not found' }));
+  res.end(JSON.stringify({ error: 'Not found', path: pathname }));
 });
 
 server.listen(PORT, '0.0.0.0', () => {
