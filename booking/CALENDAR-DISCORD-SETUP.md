@@ -18,7 +18,7 @@ It posts booking details to the Discord channel configured by `BOOKING_NOTIFICAT
    - Optional `CALENDAR_ID` = the calendar ID if bookings arrive on a calendar other than your default calendar. Leave it out for the default calendar.
 5. Save, select `installBookingDiscordSync`, and press **Run**. Approve the Google Calendar permissions.
 6. The installer marks existing matching events as seen (so it won't spam old bookings) and creates a five-minute automatic trigger.
-7. Make one new test booking. It should appear in the configured private Discord channel within about five minutes.
+7. If you want the booking you already made to post once, select and run `postNextUpcomingBookingOnce` in Apps Script. It sends the next upcoming matching appointment one time. Then make a new test booking; new bookings should appear in the configured private Discord channel within about five minutes.
 
 ## Check the connection
 
