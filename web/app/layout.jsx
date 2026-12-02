@@ -1,8 +1,8 @@
 import './styles.css';
 
 export const metadata = {
-  title: 'Real Talk with Brandon | Guest Applications',
-  description: 'Apply to be a guest on Real Talk with Brandon.',
+  title: 'The Real Podcast Network | Real Talk with Brandon',
+  description: 'The Real Podcast Network: real stories, real voices, and meaningful conversations. Apply to be a guest on Real Talk with Brandon.',
 };
 
 export default function RootLayout({ children }) {
