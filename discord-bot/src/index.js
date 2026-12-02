@@ -432,7 +432,7 @@ client.on(Events.InteractionCreate, async interaction => {
       return;
     }
 
-    if (['setup-server', 'approve-guest', 'decline-guest', 'send-booking', 'guest-complete', 'schedule-guest', 'track-application', 'application-status', 'list-applications', 'deployment-status', 'update-check', 'post-update'].includes(commandName) && !isOwnerOrAdmin(interaction)) {
+    if (['reset-server', 'setup-server', 'approve-guest', 'decline-guest', 'send-booking', 'guest-complete', 'schedule-guest', 'track-application', 'application-status', 'list-applications', 'deployment-status', 'update-check', 'post-update'].includes(commandName) && !isOwnerOrAdmin(interaction)) {
       return interaction.reply({ content: 'Only the podcast owner or authorized server administrators can use this command.', ephemeral: true });
     }
 
@@ -515,6 +515,55 @@ client.on(Events.InteractionCreate, async interaction => {
         ? '\\nAlso published to the website changelog. Vercel will rebuild from the GitHub update.'
         : '\\nDiscord post succeeded, but the website feed was not updated: ' + (websiteResult?.reason || 'unknown reason');
       return interaction.editReply({ content: 'Posted your update in ' + channel + '.' + websiteNote });
+    }
+
+    if (commandName === 'reset-server') {
+      const confirmation = interaction.options.getString('confirm', true).trim();
+      if (confirmation !== 'RESET CHANNELS') {
+        return interaction.reply({ content: 'Reset cancelled. To confirm, run /reset-server and type exactly RESET CHANNELS.', ephemeral: true });
+      }
+      await interaction.deferReply({ ephemeral: true });
+      const guild = interaction.guild;
+      const roles = {};
+      for (const def of ROLE_DEFS) roles[def.name] = await ensureRole(guild, def);
+      if (OWNER_USER_ID) {
+        const ownerMember = await guild.members.fetch(OWNER_USER_ID).catch(() => null);
+        if (ownerMember) await ownerMember.roles.add(roles['Podcast Owner']).catch(() => {});
+      }
+      const oldChannels = await guild.channels.fetch().catch(() => guild.channels.cache);
+      const channels = [...oldChannels.values()].filter(Boolean);
+      const ordered = channels.sort((a, b) => {
+        const aCategory = a.type === ChannelType.GuildCategory ? 1 : 0;
+        const bCategory = b.type === ChannelType.GuildCategory ? 1 : 0;
+        return aCategory - bCategory;
+      });
+      let deleted = 0;
+      for (const channel of ordered) {
+        await channel.delete('Fresh start reset requested by server owner/admin').then(() => deleted++).catch(error => {
+          console.error('Could not delete channel during fresh reset:', channel.name, error?.message || error);
+        });
+      }
+      let created = 0;
+      for (const catDef of CATEGORY_DEFS) {
+        const cat = await ensureCategory(guild, catDef.name, !!catDef.private, roles['Podcast Team']);
+        for (const channelDef of catDef.channels) {
+          await ensureChannel(guild, cat, channelDef, !!catDef.private);
+          created++;
+        }
+      }
+      const appChannel = guild.channels.cache.find(c => c.name === 'guest-application' && c.type === ChannelType.GuildText);
+      if (appChannel) {
+        const embed = new EmbedBuilder().setColor(0x3498DB).setTitle('Apply to Be a Guest')
+          .setDescription('Want to share your story on **Real Talk with Brandon**? Complete the official guest application below.\n\n**Approval-first process:** Every application is reviewed before an interview is scheduled. Submitting an application does not guarantee acceptance. Please keep application details private.')
+          .addFields({ name: 'Guest application', value: APPLICATION_URL })
+          .setFooter({ text: 'Real Conversations. Real Stories. Real People.' });
+        await appChannel.send({ embeds: [embed] });
+      }
+      const welcomeChannel = guild.channels.cache.find(c => c.name === 'welcome' && c.type === ChannelType.GuildText);
+      if (welcomeChannel) await welcomeChannel.send({ embeds: [new EmbedBuilder().setColor(0x3498DB).setTitle('Welcome to Real Talk with Brandon!')
+        .setDescription('Real Conversations. Real Stories. Real People.\n\nPlease read #rules, introduce yourself, and respect everyone in the community.')] });
+      await logToStaff(guild, 'Fresh server rebuild completed by ' + interaction.user.tag + '.');
+      return interaction.editReply({ content: 'Fresh start complete. Deleted ' + deleted + ' old channels and rebuilt ' + created + ' new channels across ' + CATEGORY_DEFS.length + ' categories. Existing members and roles were preserved. Please review the new permissions and bot role hierarchy.' });
     }
 
     if (commandName === 'setup-server') {
