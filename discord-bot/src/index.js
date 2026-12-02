@@ -518,8 +518,8 @@ client.on(Events.InteractionCreate, async interaction => {
       }
       await logToStaff(interaction.guild, 'Published ' + labels[type] + ' in #' + destination + ' by ' + interaction.user.tag + (websiteResult?.published ? ' and added it to the website changelog.' : '. Website feed not updated: ' + (websiteResult?.reason || 'unknown reason')));
       const websiteNote = websiteResult?.published
-        ? '\\nAlso published to the website changelog. Vercel will rebuild from the GitHub update.'
-        : '\\nDiscord post succeeded, but the website feed was not updated: ' + (websiteResult?.reason || 'unknown reason');
+        ? '\nAlso published to the website changelog. Vercel will rebuild from the GitHub update.'
+        : '\nDiscord post succeeded, but the website feed was not updated: ' + (websiteResult?.reason || 'unknown reason');
       return interaction.editReply({ content: 'Posted your update in ' + channel + '.' + websiteNote });
     }
 
