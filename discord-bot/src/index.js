@@ -176,9 +176,9 @@ const STARTED_AT = new Date();
 const BUILD_ID = DEPLOY_COMMIT ? DEPLOY_COMMIT.slice(0, 7) : 'unknown';
 
 const ROLE_DEFS = [
-  { name: 'Podcast Owner', color: 0xD4AF37, hoist: true },
-  { name: 'Podcast Administrator', color: 0xE74C3C, hoist: true },
-  { name: 'Podcast Team', color: 0x3498DB, hoist: true },
+  { name: 'Network Owner', color: 0xD4AF37, hoist: true },
+  { name: 'Network Administrator', color: 0xE74C3C, hoist: true },
+  { name: 'Network Team', color: 0x3498DB, hoist: true },
   { name: 'Approved Guest', color: 0x2ECC71, hoist: true },
   { name: 'Past Guest', color: 0x9B59B6, hoist: true },
   { name: 'Guest Applicant', color: 0xF1C40F, hoist: false },
@@ -187,22 +187,22 @@ const ROLE_DEFS = [
 
 const CATEGORY_DEFS = [
   { name: '📌 WELCOME & INFO', channels: [
-    { name: 'welcome', type: 'text', topic: 'Welcome to Real Talk with Brandon — real conversations, real stories, real people.' },
+    { name: 'welcome', type: 'text', topic: 'Welcome to The Real Podcast Network — real stories, real voices, real conversations.' },
     { name: 'rules', type: 'text', topic: 'Read the community rules before participating.' },
-    { name: 'announcements', type: 'text', topic: 'Official podcast and community announcements.' },
+    { name: 'announcements', type: 'text', topic: 'Official Real Podcast Network announcements.' },
     { name: 'introductions', type: 'text', topic: 'Introduce yourself to the community.' }
   ]},
-  { name: '📢 OFFICIAL UPDATES', channels: [
-    { name: 'website-updates', type: 'text', topic: 'Official updates about the Real Talk with Brandon website and guest portal.' },
+  { name: '📢 NETWORK UPDATES', channels: [
+    { name: 'website-updates', type: 'text', topic: 'Official updates about The Real Podcast Network website and shows.' },
     { name: 'changelog', type: 'text', topic: 'Release notes and changelogs for the website, bot, and community tools.' },
     { name: 'community-news', type: 'text', topic: 'Community news, new features, and important server information.' }
   ]},
-  { name: '🎙️ GUEST APPLICATIONS', channels: [
+  { name: '🎙️ SHOWS & GUESTS', channels: [
     { name: 'guest-information', type: 'text', topic: 'Learn how to apply to be a guest on Real Talk with Brandon.' },
     { name: 'guest-application', type: 'text', topic: 'Use the application link below. Do not post private application details here.' },
     { name: 'application-status', type: 'text', topic: 'General application status guidance. Individual decisions are sent privately.' }
   ]},
-  { name: '📅 INTERVIEWS & GUESTS', channels: [
+  { name: '📅 EPISODES & INTERVIEWS', channels: [
     { name: 'approved-guests', type: 'text', topic: 'Information for approved podcast guests.' },
     { name: 'past-guests', type: 'text', topic: 'Featured guests who have completed an interview.' },
     { name: 'podcast-episodes', type: 'text', topic: 'New episodes, clips, and episode discussions.' }
@@ -232,7 +232,7 @@ async function findRole(guild, name) {
 }
 async function ensureRole(guild, def) {
   return (await findRole(guild, def.name)) ||
-    guild.roles.create({ name: def.name, color: def.color, hoist: def.hoist, reason: 'Real Talk with Brandon server setup' });
+    guild.roles.create({ name: def.name, color: def.color, hoist: def.hoist, reason: 'The Real Podcast Network server setup' });
 }
 async function privateStaffOverwrites(guild) {
   const overwrites = [
@@ -252,7 +252,7 @@ async function privateStaffOverwrites(guild) {
     overwrites.push({ id: botRole.id, allow: access });
   }
 
-  for (const name of ['Podcast Team', 'Podcast Administrator', 'Podcast Owner']) {
+  for (const name of ['Network Team', 'Network Administrator', 'Network Owner']) {
     const role = await findRole(guild, name);
     if (role) overwrites.push({
       id: role.id,
@@ -294,7 +294,7 @@ async function ensureCategory(guild, name, privateStaff, staffRole) {
     name,
     type: ChannelType.GuildCategory,
     permissionOverwrites,
-    reason: 'Real Talk with Brandon server setup'
+    reason: 'The Real Podcast Network server setup'
   });
 }
 
@@ -327,7 +327,7 @@ function formatUptime(ms) {
   return `${Math.floor(seconds / 86400)}d ${Math.floor((seconds % 86400) / 3600)}h ${Math.floor((seconds % 3600) / 60)}m`;
 }
 function deploymentEmbed() {
-  return new EmbedBuilder().setColor(0x3498DB).setTitle('Real Talk with Brandon — Bot Status')
+  return new EmbedBuilder().setColor(0x3498DB).setTitle('The Real Podcast Network — Bot Status')
     .addFields(
       { name: 'Bot', value: '🟢 Online', inline: true },
       { name: 'Version', value: String(BOT_VERSION), inline: true },
@@ -534,7 +534,7 @@ client.on(Events.InteractionCreate, async interaction => {
       for (const def of ROLE_DEFS) roles[def.name] = await ensureRole(guild, def);
       if (OWNER_USER_ID) {
         const ownerMember = await guild.members.fetch(OWNER_USER_ID).catch(() => null);
-        if (ownerMember) await ownerMember.roles.add(roles['Podcast Owner']).catch(() => {});
+        if (ownerMember) await ownerMember.roles.add(roles['Network Owner']).catch(() => {});
       }
       const oldChannels = await guild.channels.fetch().catch(() => guild.channels.cache);
       const channels = [...oldChannels.values()].filter(Boolean);
@@ -551,7 +551,7 @@ client.on(Events.InteractionCreate, async interaction => {
       }
       let created = 0;
       for (const catDef of CATEGORY_DEFS) {
-        const cat = await ensureCategory(guild, catDef.name, !!catDef.private, roles['Podcast Team']);
+        const cat = await ensureCategory(guild, catDef.name, !!catDef.private, roles['Network Team']);
         for (const channelDef of catDef.channels) {
           await ensureChannel(guild, cat, channelDef, !!catDef.private);
           created++;
@@ -578,11 +578,11 @@ client.on(Events.InteractionCreate, async interaction => {
       for (const def of ROLE_DEFS) roles[def.name] = await ensureRole(interaction.guild, def);
       if (OWNER_USER_ID) {
         const ownerMember = await interaction.guild.members.fetch(OWNER_USER_ID).catch(() => null);
-        if (ownerMember) await ownerMember.roles.add(roles['Podcast Owner']).catch(() => {});
+        if (ownerMember) await ownerMember.roles.add(roles['Network Owner']).catch(() => {});
       }
       let created = 0;
       for (const catDef of CATEGORY_DEFS) {
-        const cat = await ensureCategory(interaction.guild, catDef.name, !!catDef.private, roles['Podcast Team']);
+        const cat = await ensureCategory(interaction.guild, catDef.name, !!catDef.private, roles['Network Team']);
         for (const channelDef of catDef.channels) {
           await ensureChannel(interaction.guild, cat, channelDef, !!catDef.private);
           created++;
