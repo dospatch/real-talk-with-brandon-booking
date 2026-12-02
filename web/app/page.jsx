@@ -21,17 +21,22 @@ export default function Home() {
     } catch (err) { setState({ busy: false, message: err.message || 'Something went wrong.', error: true }); }
   }
   return <main className="shell">
-    <nav className="top"><a className="brand" href="https://real-talk-with-brandon-booking.vercel.app/"><span className="brand-podcast-mark"><PodcastMark size={18}/></span><span>REAL TALK <span>•</span> BRANDON</span></a><div className="nav-actions"><a href="https://real-talk-with-brandon-booking.vercel.app/updates">Updates & changelog ↗</a><a className="discord-join" href={DISCORD_INVITE_URL} target="_blank" rel="noreferrer"><DiscordMark size={18}/> Join Discord ↗</a></div></nav>
+    <nav className="top"><a className="brand" href="/"><span className="brand-podcast-mark"><PodcastMark size={18}/></span><span>THE REAL <span>PODCAST NETWORK</span></span></a><div className="nav-actions"><a href="/updates">Network updates ↗</a><a className="discord-join" href={DISCORD_INVITE_URL} target="_blank" rel="noreferrer"><DiscordMark size={18}/> Join Network Discord ↗</a></div></nav>
     <section className="hero">
-      <p className="eyebrow">YOUR VOICE. YOUR STORY.</p>
-      <h1>Welcome to<br/><em>Real Talk with Brandon.</em></h1>
-      <p className="intro"><strong>Every person has a story. Every story deserves a conversation.</strong></p>
-      <p className="intro">Hosted by Brandon D. Coleman Jr., Real Talk with Brandon welcomes people from all walks of life. You do not have to be famous, have a large following, own a business, or be a content creator. If you have a story, experience, perspective, passion, or something meaningful to share, there is a place for you here.</p>
-      <p className="intro">Conversations may cover personal journeys, YouTube, gaming, streaming, AI music, entertainment, books, creativity, business, careers, history, politics, current events, social issues, challenges, achievements, projects, and future plans.</p>
-      <p className="intro">This is about getting to know the person behind the story—not just promoting a channel or project.</p>
+      <p className="eyebrow">A HOME FOR REAL CONVERSATIONS</p>
+      <h1>Real stories.<br/><em>Real voices.</em></h1>
+      <p className="intro"><strong>The Real Podcast Network brings people together through honest conversations, personal stories, creativity, and community.</strong></p>
+      <p className="intro">Our network is built around the people behind the stories. Whether you are a creator, gamer, author, entrepreneur, or someone with a life experience worth sharing, there is room for your voice.</p>
+      <p className="intro">Discover our shows, connect with the community, and apply to become a guest.</p>
     </section>
-    <section className="panel">
-      <div className="panel-head"><div><p className="eyebrow">GUEST APPLICATION</p><h2>Tell us about yourself</h2></div><span className="step">01 / APPLY</span></div>
+    <section className="panel show-panel">
+      <div className="panel-head"><div><p className="eyebrow">FEATURED SHOW</p><h2>Real Talk with Brandon</h2></div><span className="step">NETWORK SHOW 01</span></div>
+      <p className="intro">Hosted by Brandon D. Coleman Jr., Real Talk with Brandon is a welcoming interview show about real people, meaningful experiences, lessons learned, creative work, and the journeys that shape us.</p>
+      <p className="intro">You do not need to be famous or have a large following. If you have a story, perspective, passion, or project you would like to share, we invite you to apply.</p>
+      <div className="show-actions"><a className="discord-join" href="#guest-application">Apply to be a guest <span>↓</span></a><a className="quiet" href={DISCORD_INVITE_URL} target="_blank" rel="noreferrer">Join the community ↗</a></div>
+    </section>
+    <section className="panel" id="guest-application">
+      <div className="panel-head"><div><p className="eyebrow">REAL TALK WITH BRANDON • GUEST APPLICATION</p><h2>Tell us your story</h2></div><span className="step">01 / APPLY</span></div>
       <form onSubmit={submit} className="form">
         <label>Full name<input name="name" autoComplete="name" value={form.name} onChange={change} required maxLength={120} placeholder="Your full name"/></label>
         <label>What name would you like me to use when introducing you? <span className="optional">(optional)</span><input name="introName" value={form.introName} onChange={change} maxLength={120} placeholder="Your preferred introduction name"/></label>
@@ -43,12 +48,12 @@ export default function Home() {
         <label>Availability<textarea name="availability" value={form.availability} onChange={change} required maxLength={1500} rows={3} placeholder="Days, times, and time zone"/></label>
         <label>Website, YouTube, social media, or project links <span className="optional">(optional)</span><input name="links" value={form.links} onChange={change} maxLength={1000} placeholder="Links we can review"/></label>
         <label>Anything special you would like listeners to know? <span className="optional">(optional)</span><textarea name="details" value={form.details} onChange={change} maxLength={3000} rows={3} placeholder="Anything else you want to share"/></label>
-        <button disabled={state.busy}>{state.busy ? 'Submitting…' : 'Submit application'} <span>→</span></button>
+        <button disabled={state.busy}>{state.busy ? 'Submitting…' : 'Submit guest application'} <span>→</span></button>
         {state.message && <p role="status" className={state.error ? 'notice error' : 'notice'}>{state.message}</p>}
-        {state.submitted && process.env.NEXT_PUBLIC_DISCORD_INVITE_URL && <div className="after-submit"><p>Your application is in! Its current status is Pending Review. We will email you when the team updates your application. Join the Real Talk with Brandon Discord community to stay connected while you wait.</p><a className="discord-join" href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL} target="_blank" rel="noreferrer">Join our Discord community <span>↗</span></a></div>}
+        {state.submitted && process.env.NEXT_PUBLIC_DISCORD_INVITE_URL && <div className="after-submit"><p>Your application is in! Its current status is Pending Review. We will email you when the team updates your application. Join The Real Podcast Network Discord community while you wait.</p><a className="discord-join" href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL} target="_blank" rel="noreferrer">Join the network community <span>↗</span></a></div>}
         <p className="privacy">Your application is reviewed by the Real Talk with Brandon team. Your status begins as Pending Review. We will send confirmation and status updates to the email address you provided. If accepted, you will receive the interview booking link. Interviews are approximately 60 minutes and take place online through Google Meet. You may identify subjects you prefer not to discuss.</p>
       </form>
     </section>
-    <footer><span>REAL TALK WITH BRANDON</span><span>Every story deserves a conversation.</span></footer>
+    <footer><span>THE REAL PODCAST NETWORK</span><span>Real Talk with Brandon • Every story deserves a conversation.</span></footer>
   </main>;
 }
