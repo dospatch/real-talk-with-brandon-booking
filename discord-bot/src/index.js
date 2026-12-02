@@ -78,8 +78,23 @@ async function publishWebsiteUpdate({ type, title, details, link, author }) {
     content: Buffer.from(JSON.stringify(items, null, 2), 'utf8').toString('base64'),
     sha: existingFile.sha
   };
+  // Publish to the configured branch explicitly so the target is never ambiguous.
+  body.branch = process.env.GITHUB_BRANCH || 'main';
   const putResponse = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
-  if (!putResponse.ok) throw new Error(`GitHub publish failed (${putResponse.status}). Check token access and branch protection.`);
+  if (!putResponse.ok) {
+    let githubMessage = '';
+    try {
+      const errorData = await putResponse.json();
+      githubMessage = String(errorData.message || '');
+      if (Array.isArray(errorData.errors)) {
+        githubMessage += ': ' + errorData.errors.map(error => typeof error === 'string' ? error : JSON.stringify(error)).join('; ');
+      }
+    } catch {}
+    const diagnosis = putResponse.status === 403
+      ? 'GitHub denied the write. Check Contents: Read and write, repository access, and whether the target branch is protected.'
+      : 'GitHub rejected the website update.';
+    throw new Error(`GitHub publish failed (${putResponse.status}). ${diagnosis}${githubMessage ? ' GitHub says: ' + githubMessage.slice(0, 500) : ''}`);
+  }
   return { published: true, item };
 }
 
