@@ -3,13 +3,13 @@ const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const commands = [
   new SlashCommandBuilder()
     .setName('reset-server')
-    .setDescription('Destructively remove all server channels and rebuild the podcast layout from scratch.')
+    .setDescription('Destructively remove all server channels and rebuild the Real Podcast Network layout from scratch.')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addStringOption(o => o.setName('confirm').setDescription('Type RESET CHANNELS to confirm deleting all channels').setRequired(true).setMaxLength(20)),
 
   new SlashCommandBuilder()
     .setName('setup-server')
-    .setDescription('Create the Real Talk with Brandon categories, channels, roles, and permissions.')
+    .setDescription('Create The Real Podcast Network categories, channels, roles, and permissions.')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
   new SlashCommandBuilder()
