@@ -159,6 +159,12 @@ const client = new Client({
   ]
 });
 
+// Discord may emit a client-level error for expired/deleted interaction messages.
+// Handle it explicitly so one stale response cannot crash the whole bot process.
+client.on('error', error => {
+  console.error('Discord client error handled:', error?.message || error);
+});
+
 const APPLICATION_URL = process.env.GUEST_APPLICATION_URL || 'https://real-talk-with-brandon-guest-portal.vercel.app';
 const BOOKING_URL = process.env.BOOKING_URL || 'https://calendar.app.google/TbraiQqQtypEeQfx7';
 const OWNER_USER_ID = process.env.OWNER_USER_ID || '';
