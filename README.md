@@ -1,16 +1,16 @@
 🎙️ Real Talk with Brandon
 
-Real Conversations. Real Experiences. Real Stories.
+Real Stories. Real Voices. Real Conversations.
 
 About the Project
 
-Welcome to Real Talk with Brandon, a podcast and interview project built around sharing stories, learning from others, and creating meaningful conversations.
+Welcome to The Real Podcast Network, a growing podcast business built around sharing stories, learning from others, and creating meaningful conversations. Our featured show, Real Talk with Brandon, is hosted by Brandon D. Coleman Jr.
 
 This project includes a Discord bot designed to help manage the behind-the-scenes work of running the Real Talk with Brandon community. From guest applications to interview scheduling, the bot helps keep the process organized so more attention can be given to the people and stories being shared.
 
 💬 What Does the Bot Do?
 
-The Real Talk with Brandon Discord bot helps manage the guest experience and interview workflow.
+The Real Podcast Network Discord bot supports the network community and manages the guest experience for Real Talk with Brandon.
 
 - Guest Applications: Helps organize the process of receiving and reviewing applications from people interested in appearing on the show.
 - Application Decisions: Allows authorized staff to approve or decline guest applications.
@@ -51,7 +51,7 @@ Run `/setup-server` after restarting the bot to create the `OFFICIAL UPDATES` ca
 
 🛠️ Technology
 
-The project uses:
+The network platform uses:
 
 - JavaScript and Node.js to run the bot.
 - Discord API to interact with the Discord community.
