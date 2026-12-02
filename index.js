@@ -89,6 +89,7 @@ const server = http.createServer(async (req, res) => {
       service: 'Real Talk with Brandon Discord Bot',
       status: 'ok',
       calendarWebhook: Boolean(CALENDAR_WEBHOOK_SECRET && BOOKING_NOTIFICATION_CHANNEL_ID),
+      websiteChangelog: Boolean(process.env.GITHUB_TOKEN),
       timestamp: new Date().toISOString()
     });
   }
